@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { AuthUser } from '@/types';
-import { Calendar, Lock, Phone, Loader2, ShieldCheck } from 'lucide-react';
+import { Phone, Loader2, ShieldCheck } from 'lucide-react';
 
 interface Props {
   pendingPhoneUser?: AuthUser | null;
@@ -34,18 +34,12 @@ export const AuthGateModal: React.FC<Props> = ({
   onAuthenticated,
   onPhoneCompleted,
 }) => {
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [password, setPassword] = useState('');
   const [googleClientId, setGoogleClientId] = useState(
     process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || ''
   );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const googleBtnRef = useRef<HTMLDivElement | null>(null);
-
   const [firstTimePhone, setFirstTimePhone] = useState('');
 
   // Load Google Client ID from runtime server env so VPS .env updates work without rebuild
@@ -95,7 +89,7 @@ export const AuthGateModal: React.FC<Props> = ({
         size: 'large',
         shape: 'pill',
         text: 'continue_with',
-        width: 340,
+        width: 320,
       });
       return true;
     };
@@ -103,34 +97,10 @@ export const AuthGateModal: React.FC<Props> = ({
     if (!tryInit()) {
       const timer = setInterval(() => {
         if (tryInit()) clearInterval(timer);
-      }, 350);
+      }, 300);
       return () => clearInterval(timer);
     }
   }, [googleClientId, pendingPhoneUser, onAuthenticated]);
-
-  const handleCredentialsSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    setLoading(true);
-    try {
-      const res = await fetch('/api/auth', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(
-          mode === 'signup'
-            ? { action: 'signup', name, email, phone, password }
-            : { action: 'login', email, password }
-        ),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Authentication failed');
-      onAuthenticated(data.user, Boolean(data.requiresPhone));
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Authentication failed');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleSavePhone = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -165,15 +135,26 @@ export const AuthGateModal: React.FC<Props> = ({
           onSubmit={handleSavePhone}
           className="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-5"
         >
+          <div className="flex justify-center">
+            <div className="bg-white rounded-2xl px-4 py-2 shadow-md">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/sudigali-logo.jpg"
+                alt="Sudigali Prints"
+                className="h-10 w-auto object-contain"
+              />
+            </div>
+          </div>
+
           <div className="text-center">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 mx-auto mb-3">
-              <Phone className="w-6 h-6" />
+            <div className="w-11 h-11 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 mx-auto mb-3">
+              <Phone className="w-5 h-5" />
             </div>
             <h2 className="text-xl font-black text-white">
               Welcome, {pendingPhoneUser.name}!
             </h2>
             <p className="text-xs text-slate-400 mt-1">
-              Please enter your mobile number to continue to your{' '}
+              Enter your mobile number to continue to your{' '}
               <span className="text-rose-400 font-bold uppercase">
                 {pendingPhoneUser.role}
               </span>{' '}
@@ -219,141 +200,55 @@ export const AuthGateModal: React.FC<Props> = ({
     );
   }
 
-  const quickDemoAccounts = [
-    { label: 'Super Admin', email: 'rajugariventures@gmail.com', pass: 'Super@2027' },
-    { label: 'Admin', email: 'admin@sudigali.sriddha.com', pass: 'Admin@2027' },
-    { label: 'Employee', email: 'employee@sudigali.sriddha.com', pass: 'Staff@2027' },
-    { label: 'Customer', email: 'customer@sudigali.sriddha.com', pass: 'User@2027' },
-  ];
-
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-5 my-4">
-        <div className="text-center">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-rose-600 to-amber-500 flex items-center justify-center text-white mx-auto mb-3 shadow-lg">
-            <Calendar className="w-6 h-6" />
+    <div className="fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-4">
+      <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-8 shadow-2xl space-y-6 text-center">
+        {/* Sudigali Prints Brand Logo */}
+        <div className="flex justify-center">
+          <div className="bg-white rounded-2xl px-5 py-3 shadow-lg">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/sudigali-logo.jpg"
+              alt="Sudigali Prints"
+              className="h-14 w-auto object-contain"
+            />
           </div>
+        </div>
+
+        <div>
           <h1 className="text-xl font-black text-white tracking-tight">
-            Sudigali Calendar Studio
+            5-Step Custom Calendar Studio
           </h1>
-          <p className="text-xs text-slate-400 mt-1">
-            Sign in with Google or your account credentials
+          <p className="text-xs text-slate-400 mt-1.5">
+            Sign in or create your account instantly with Google
           </p>
         </div>
 
-        {/* Google Sign In Button */}
-        <div className="flex flex-col items-center gap-2">
-          {googleClientId ? (
-            <div ref={googleBtnRef} className="min-h-[44px] flex justify-center" />
-          ) : (
-            <div className="w-full p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-400 text-center">
-              Google Login ready — configure <code className="text-amber-400">NEXT_PUBLIC_GOOGLE_CLIENT_ID</code> in <code className="text-amber-400">.env</code> to display the Continue with Google button.
-            </div>
-          )}
-        </div>
-
-        <div className="flex items-center gap-3 text-[10px] text-slate-500 uppercase font-bold">
-          <div className="flex-1 h-px bg-slate-800" />
-          <span>Or use Email</span>
-          <div className="flex-1 h-px bg-slate-800" />
-        </div>
-
-        {/* Quick Demo Switcher */}
-        <div className="grid grid-cols-2 gap-2">
-          {quickDemoAccounts.map((acc) => (
-            <button
-              key={acc.email}
-              type="button"
-              onClick={() => {
-                setMode('signin');
-                setEmail(acc.email);
-                setPassword(acc.pass);
-              }}
-              className={`p-2 rounded-xl border text-left text-[11px] transition ${
-                email === acc.email
-                  ? 'bg-slate-800 border-rose-500 text-white'
-                  : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
-              }`}
-            >
-              <span className="font-bold block">{acc.label}</span>
-              <span className="font-mono text-[9px] truncate block">{acc.email}</span>
-            </button>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-950 border border-slate-800 text-xs">
-          <button
-            type="button"
-            onClick={() => setMode('signin')}
-            className={`py-1.5 rounded-lg font-bold ${
-              mode === 'signin' ? 'bg-rose-600 text-white' : 'text-slate-400'
-            }`}
-          >
-            Sign In
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode('signup')}
-            className={`py-1.5 rounded-lg font-bold ${
-              mode === 'signup' ? 'bg-rose-600 text-white' : 'text-slate-400'
-            }`}
-          >
-            Customer Sign Up
-          </button>
-        </div>
-
         {error && (
-          <div className="p-3 rounded-xl bg-rose-950/80 border border-rose-800 text-rose-300 text-xs">
+          <div className="p-3 rounded-xl bg-rose-950/80 border border-rose-800 text-rose-300 text-xs text-left">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleCredentialsSubmit} className="space-y-3 text-xs">
-          {mode === 'signup' && (
-            <>
-              <input
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Full Name *"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white"
-              />
-              <input
-                type="tel"
-                required
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="Mobile Number *"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white font-mono"
-              />
-            </>
+        {/* Continue with Google Only */}
+        <div className="flex flex-col items-center justify-center py-2">
+          {loading ? (
+            <div className="py-3 flex items-center gap-2 text-xs text-slate-300">
+              <Loader2 className="w-4 h-4 animate-spin text-rose-500" />
+              <span>Signing you in with Google...</span>
+            </div>
+          ) : googleClientId ? (
+            <div ref={googleBtnRef} className="min-h-[44px] flex justify-center" />
+          ) : (
+            <div className="w-full p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-400">
+              Loading Google Sign-In...
+            </div>
           )}
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Email *"
-            className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white font-mono"
-          />
-          <input
-            type="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Password *"
-            className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white font-mono"
-          />
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 rounded-xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white font-black uppercase tracking-wider flex items-center justify-center gap-2 transition"
-          >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
-            <span>{mode === 'signup' ? 'Create Account' : 'Sign In'}</span>
-          </button>
-        </form>
+        </div>
+
+        <p className="text-[11px] text-slate-500 leading-relaxed">
+          New users automatically start as Customers and will be asked for their mobile number once. Admins &amp; Employees are routed directly to their assigned dashboard.
+        </p>
       </div>
     </div>
   );
